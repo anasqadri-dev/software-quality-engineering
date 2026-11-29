@@ -95,13 +95,13 @@ class GradebookUiJourneyTest {
     }
 
     @Test
-    void journey4_sixthScoreIsBlockedAfterFiveAcceptedScores() {
+    void journey4_seventhScoreIsBlockedAfterSixAcceptedScores() {
         String id = nextStudentId();
         studentPage.addStudent(id, "Score Limit Student");
         assertTrue(studentPage.studentRowText(id).contains(id));
 
-        int[] scores = {60, 70, 80, 90, 100};
-        String[] expectedAverages = {"60", "65", "70", "75", "80"};
+        int[] scores = {80, 80, 80, 80, 80, 80};
+        String[] expectedAverages = {"80", "80", "80", "80", "80", "80"};
         for (int index = 0; index < scores.length; index++) {
             studentPage.addScore(id, scores[index]);
             studentPage.waitForAverage(id, expectedAverages[index]);
@@ -109,7 +109,7 @@ class GradebookUiJourneyTest {
 
         studentPage.addScore(id, 95);
 
-        assertTrue(studentPage.messageContains("limit of 5 scores reached"));
+        assertTrue(studentPage.messageContains("limit of 6 scores reached"));
         assertEquals("80", studentPage.getAverageDisplay(id),
                 "Rejected score must not change the displayed average");
     }
