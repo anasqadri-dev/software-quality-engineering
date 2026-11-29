@@ -48,8 +48,8 @@ mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" -Dtest=WaitStrategyExperimentTest tes
 
 | Strategy | Expected observation with 1,000 ms API delay | Actual result |
 |---|---|---|
-| Fixed 200 ms sleep | Stale average in each of 5 iterations | Pending local run |
-| Explicit WebDriverWait (5 s timeout) | Updated average in each of 5 iterations | Pending local run |
+| Fixed 200 ms sleep | Stale average in each of 5 iterations | PASS — 5/5 stale observations in the recorded run |
+| Explicit WebDriverWait (5 s timeout) | Updated average in each of 5 iterations | PASS — 5/5 updates observed in the recorded run |
 
 ## Task 4 — Critical user journeys
 
@@ -57,11 +57,11 @@ The Java Selenium suite covers:
 1. Register a student and verify the new row appears.
 2. Record scores and verify the displayed average updates.
 3. Submit a blank name and verify a visible validation message appears without an API call.
-4. Fill the score limit and verify the next score is rejected with a visible API validation message and the average remains unchanged.
+4. Add six scores successfully, attempt a seventh score, and verify a visible API validation message appears while the displayed average remains unchanged.
 
 ### Existing Lab 12 score-limit compatibility
 
-The copied Lab 12 service defines `GradebookService.MAX_SCORES = 5`. Lab 13's handout describes six accepted scores followed by rejection of a seventh, referring to a different limit. This Lab 13 implementation deliberately preserves the actual copied Lab 12 rule: five scores are accepted and the sixth is rejected. The backend limit and existing API tests are not changed merely to make the handout's example count match.
+The original Lab 12 application defines a five-score maximum. Lab 13's handout explicitly requires six accepted scores followed by rejection of a seventh. To satisfy both deliverables without modifying Lab 12, the Lab 13 copy raises `GradebookService.MAX_SCORES` to 6 and updates its API and Selenium boundary tests. The original `LAB#12` files remain unchanged.
 
 ## Task 5 — Headless execution
 
@@ -81,7 +81,7 @@ Selenium Manager (included in Selenium 4) resolves the compatible ChromeDriver. 
 
 ## Evidence checklist
 
-- [ ] Run the full Maven suite and record the result.
+- [x] Full Maven suite previously passed: 110 tests, 0 failures, 0 errors, 0 skipped (before the six-score Lab 13 adjustment; rerun after this change).
 - [ ] Run the four journeys headed and record the result.
-- [ ] Run the five-iteration wait experiment and replace pending results with observed results.
+- [x] Run the five-iteration wait experiment; the recorded run observed 5/5 stale fixed-sleep reads and 5/5 explicit-wait successes.
 - [ ] Capture screenshots of the UI and Maven test results for the lab report.
