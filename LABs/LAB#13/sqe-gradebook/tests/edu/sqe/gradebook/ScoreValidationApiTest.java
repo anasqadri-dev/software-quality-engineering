@@ -34,36 +34,30 @@ class ScoreValidationApiTest extends ApiTestBase {
     }
 
     @Test
-void scoreBoundariesShouldBeValidated() {
-    registerStudent("S4001");
+    void scoreBoundariesShouldBeValidated() {
+        registerStudent("S4001");
 
-    // -1 should be rejected
-    assertEquals(400, submitScore("S4001", -1));
-
-    // 0 should be accepted
-    assertEquals(201, submitScore("S4001", 0));
-
-    // 100 should be accepted
-    assertEquals(201, submitScore("S4001", 100));
-
-    // 101 should be rejected
-    assertEquals(400, submitScore("S4001", 101));
-}
-
-    @Test
-void maximumSixScoresShouldBeAllowed() {
-    registerStudent("S4002");
-
-    // First six scores should be accepted
-    for (int i = 1; i <= 6; i++) {
-        assertEquals(201, submitScore("S4002", 80));
+        assertEquals(400, submitScore("S4001", -1));
+        assertEquals(201, submitScore("S4001", 0));
+        assertEquals(201, submitScore("S4001", 100));
+        assertEquals(400, submitScore("S4001", 101));
     }
 
-    // Seventh score should be rejected
-    assertEquals(400, submitScore("S4002", 95));
-}
-@Test
-void nonIntegerScoreShouldReturn400() {
+    @Test
+    void maximumSixScoresShouldBeAllowed() {
+        registerStudent("S4002");
+
+        // Six scores are accepted.
+        for (int i = 1; i <= 6; i++) {
+            assertEquals(201, submitScore("S4002", 80));
+        }
+
+        // The seventh score is rejected.
+        assertEquals(400, submitScore("S4002", 95));
+    }
+
+    @Test
+    void nonIntegerScoreShouldReturn400() {
     registerStudent("S4003");
 
     given()
