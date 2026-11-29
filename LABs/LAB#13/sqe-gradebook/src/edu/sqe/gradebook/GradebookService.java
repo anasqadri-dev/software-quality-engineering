@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class GradebookService {
 
-    public static final int MAX_SCORES = 5;
+    public static final int MAX_SCORES = 6;
 
     private final Map<String, Student> students = new LinkedHashMap<>();
 
@@ -57,7 +57,7 @@ public class GradebookService {
         if (student.getScores().size() >= MAX_SCORES) {
             throw new ApiException(
                     HttpStatus.BAD_REQUEST,
-                    "limit of 5 scores reached");
+                    "limit of 6 scores reached");
         }
 
         student.addScore(score);
