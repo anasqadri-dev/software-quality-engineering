@@ -51,15 +51,15 @@ void scoreBoundariesShouldBeValidated() {
 }
 
     @Test
-void maximumFiveScoresShouldBeAllowed() {
+void maximumSixScoresShouldBeAllowed() {
     registerStudent("S4002");
 
-    // First five scores should be accepted
-    for (int i = 1; i <= 5; i++) {
+    // First six scores should be accepted
+    for (int i = 1; i <= 6; i++) {
         assertEquals(201, submitScore("S4002", 80));
     }
 
-    // Sixth score should be rejected
+    // Seventh score should be rejected
     assertEquals(400, submitScore("S4002", 95));
 }
 @Test
