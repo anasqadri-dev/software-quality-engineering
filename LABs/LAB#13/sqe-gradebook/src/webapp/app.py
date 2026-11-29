@@ -19,7 +19,7 @@ def create_app(api_base_url: str | None = None, api_client=None) -> Flask:
 
     @app.get("/")
     def index():
-        return render_template("index.html", api_base_url=app.config["API_BASE_URL"])
+        return render_template("index.html", api_base_url=app.config["API_BASE_URL"], use_delay_proxy=os.getenv("UI_TEST_USE_DELAY_PROXY", "false").lower() == "true")
 
     @app.get("/health")
     def health():
