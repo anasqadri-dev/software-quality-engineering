@@ -84,7 +84,7 @@ $env:PYTHONPATH = "src"
 py -m webapp.app
 ```
 
-The UI normally sends score submissions directly to the API. To test the artificial-delay behavior, set the API base URL to a local delayed API proxy or use the Flask proxy endpoint in a controlled test. The Page Object's explicit waits are set to 8 seconds.
+With `UI_TEST_USE_DELAY_PROXY=true`, the page sends score submissions through Flask's local `/ui-test/proxy/students/<id>/scores` route. It waits for `UI_TEST_DELAY_SECONDS` (1 second) and forwards the request to the unchanged Lab 12 API. The Page Object's explicit waits are set to 8 seconds. Run the explicit-wait and short-sleep five-repeat tests in `tests/test_wait_strategy.py`.
 
 **Important:** the Lab 12 service does not include an artificial delay endpoint. No production API code was changed. The exact five-run pass/fail observations must be recorded from actual local executions in `docs/selenium-notes.md`; do not treat example outcomes as measured evidence.
 
