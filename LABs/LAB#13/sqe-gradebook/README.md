@@ -1,99 +1,41 @@
-# SQE GradeBook — Lab 13 (Selenium UI Testing)
+# SQE GradeBook — Lab 11 (Java Test Coverage)
 
-This lab adds a small Flask front-end to the existing Lab 12 Spring Boot GradeBook API and automates the student workflows with Selenium WebDriver and the Page Object Model.
+GradeBook is the Java project used throughout the Software Quality Engineering labs. Lab 11 measures and improves automated test coverage using JUnit 5 and JaCoCo (the Java equivalents of the handout's pytest and pytest-cov tools).
 
-## Architecture
+## Requirements
 
-- **API:** Existing Lab 12 Spring Boot service on `http://127.0.0.1:8080`.
-- **UI:** Flask app on `http://127.0.0.1:5000`.
-- **Browser automation:** Selenium 4 with Chrome and Selenium Manager.
-- **Tests:** pytest, with explicit waits in `pages/student_page.py`.
+- JDK 17 or later
+- Apache Maven 3.9 or later
 
-The Lab 12 Java implementation is not copied or modified in this lab.
-
-## Prerequisites
-
-- JDK 17+ and Maven 3.9+
-- Python 3.10+
-- Google Chrome installed
-- Internet access on first Selenium Manager run if a driver binary is not cached
-
-## Setup (Windows PowerShell)
+## Run the tests and enforce coverage
 
 From the repository root:
 
-```powershell
-cd "LABs\LAB#13\sqe-gradebook"
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-py -m pip install --upgrade pip
-pip install -r requirements.txt
+```bash
+mvn -f "LABs/LAB#11/sqe-gradebook/pom.xml" clean verify
 ```
 
-## Start the Lab 12 API
+The build runs the JUnit 5 suite and JaCoCo, then enforces:
 
-Open a separate PowerShell terminal at the repository root:
+- Line coverage: at least 85%
+- Branch coverage: at least 97%
 
-```powershell
-mvn -f "LABs\LAB#12\sqe-gradebook\pom.xml" spring-boot:run
+A violation causes Maven's `verify` phase to fail.
+
+## Generate the HTML report
+
+```bash
+mvn -f "LABs/LAB#11/sqe-gradebook/pom.xml" clean test jacoco:report
 ```
 
-The API must be ready at `http://127.0.0.1:8080` before the UI tests run.
+Open the report:
 
-## Start the Flask UI
-
-In the activated Python terminal, from `LABs\LAB#13\sqe-gradebook`:
-
-```powershell
-$env:PYTHONPATH = "src"
-$env:GRADEBOOK_API_BASE_URL = "http://127.0.0.1:8080"
-py -m webapp.app
+```text
+LABs/LAB#11/sqe-gradebook/target/site/jacoco/index.html
 ```
 
-Open `http://127.0.0.1:5000`. Register a student and add a score. The table refreshes using JavaScript fetch() without a full page reload.
+The report includes project-level and per-class line/branch coverage. The GitHub Actions workflow also generates a baseline HTML report from the pre-remediation snapshot and uploads both reports as the `lab11-jacoco-html-reports` artifact.
 
-## Run Selenium tests (headed)
+## Lab 11 notes
 
-Keep the API and Flask UI running in their own terminals. In the test terminal:
-
-```powershell
-$env:PYTHONPATH = ".;src"
-$env:GRADEBOOK_API_BASE_URL = "http://127.0.0.1:8080"
-$env:GRADEBOOK_UI_BASE_URL = "http://127.0.0.1:5000"
-Remove-Item Env:SELENIUM_HEADLESS -ErrorAction SilentlyContinue
-py -m pytest
-```
-
-## Run Selenium tests (headless)
-
-```powershell
-$env:SELENIUM_HEADLESS = "true"
-py -m pytest
-```
-
-Chrome runs with `--headless=new`; the same four critical journeys are exercised.
-
-## Task 3 — Deliberate delay experiment
-
-For a reproducible UI-level experiment, stop the normal Flask process and restart it:
-
-```powershell
-$env:UI_TEST_DELAY_SECONDS = "1"
-$env:UI_TEST_USE_DELAY_PROXY = "true"
-$env:PYTHONPATH = "src"
-py -m webapp.app
-```
-
-With `UI_TEST_USE_DELAY_PROXY=true`, score submissions are sent through Flask's local `/ui-test/proxy/students/<id>/scores` route. It waits for one second and then forwards the request to the unchanged Lab 12 API. Run the five parametrized explicit-wait cases and the five short-sleep comparison cases in `tests/test_wait_strategy.py`. Record the actual observed results in `docs/selenium-notes.md`; do not mark unexecuted browser tests as passed.
-  
-## Lab 12 / Lab 13 score-limit discrepancy
-
-The Lab 13 GradeBook handout says to add six scores and then attempt a seventh (it refers to the earlier Lab 5 limit). However, the actual Lab 12 API currently defines `GradebookService.MAX_SCORES = 5` and rejects the sixth score. This Lab 13 UI follows the executable Lab 12 API contract: it permits five successful scores, then blocks the sixth and any later submission with a visible message. The backend remains unchanged.
-
-## Deliverables
-
-- `src/webapp/` — Flask UI and HTML page
-- `pages/student_page.py` — Page Object Model
-- `tests/test_ui_journeys.py` — four critical UI journeys
-- `tests/test_wait_strategy.py` — explicit-wait experiment runner
-- `docs/selenium-notes.md` — experiment method and results log template
+See [docs/coverage-notes.md](docs/coverage-notes.md) for the measured baseline, weakest classes, targeted tests, coverage-versus-quality discussion, final percentages, and CI evidence.
