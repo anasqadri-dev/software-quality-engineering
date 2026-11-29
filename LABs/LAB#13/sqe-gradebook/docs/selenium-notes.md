@@ -18,8 +18,8 @@ The Page Object uses `WebDriverWait` with expected conditions for the page form,
 ## Task 3 — Artificial one-second delay
 
 The intended experiment is:
-1. Start the API and Flask UI.
-2. Enable a 1-second delay on the score-submission request path in a local-only test proxy (do not change the committed Lab 12 service).
+1. Start the API.
+2. Start Flask with `UI_TEST_DELAY_SECONDS=1` and `UI_TEST_USE_DELAY_PROXY=true`; the UI sends score POSTs through the local Flask proxy, which delays then forwards to the unchanged API.
 3. Run the explicit-wait test five times.
 4. Run the comparison test using no wait or `time.sleep(0.2)` five times.
 5. Record actual results below.
