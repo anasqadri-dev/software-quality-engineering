@@ -63,7 +63,7 @@ The Java Selenium suite covers:
 
 The original Lab 12 application defines a five-score maximum. Lab 13's handout explicitly requires six accepted scores followed by rejection of a seventh. To satisfy both deliverables without modifying Lab 12, the Lab 13 copy raises `GradebookService.MAX_SCORES` to 6 and updates its API and Selenium boundary tests. The original `LAB#12` files remain unchanged.
 
-## Task 5 — Headless execution
+## Task 5 — Headless and headed execution
 
 Chrome runs headless by default in the journey tests. To run the four journeys with a visible browser:
 
@@ -71,17 +71,34 @@ Chrome runs headless by default in the journey tests. To run the four journeys w
 mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" -Dselenium.headless=false -Dtest=GradebookUiJourneyTest test
 ```
 
-To run the complete Maven suite (including the wait experiment):
+To run the complete Maven suite:
 
 ```powershell
-mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" clean verify
+mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" test
 ```
 
-Selenium Manager (included in Selenium 4) resolves the compatible ChromeDriver. Google Chrome must be installed. The first run may need internet access to obtain the driver.
+Google Chrome must be installed. A compatible ChromeDriver must be available; Selenium Manager can resolve it when the environment permits driver downloads. In the recorded local runs, the cached ChromeDriver was supplied with `-Dwebdriver.chrome.driver`.
+
+### Recorded execution results
+
+**Complete suite (headless Selenium):**
+- 110 tests run.
+- 0 failures, 0 errors, 0 skipped.
+- Maven result: `BUILD SUCCESS`.
+- Recorded on 29 November 2026; total Maven time approximately 59.9 seconds.
+
+**Four UI journeys (headed Chrome):**
+- 4 tests run.
+- 0 failures, 0 errors, 0 skipped.
+- Maven result: `BUILD SUCCESS`.
+- Recorded on 29 November 2026; total Maven time approximately 27.9 seconds.
+
+The full-suite run includes the four Selenium journeys in headless mode and the five-iteration wait-strategy experiment. The separate headed run confirms the same four journeys also pass with a visible Chrome browser.
 
 ## Evidence checklist
 
-- [x] Full Maven suite previously passed: 110 tests, 0 failures, 0 errors, 0 skipped (before the six-score Lab 13 adjustment; rerun after this change).
-- [ ] Run the four journeys headed and record the result.
-- [x] Run the five-iteration wait experiment; the recorded run observed 5/5 stale fixed-sleep reads and 5/5 explicit-wait successes.
+- [x] Full Maven suite after the six-score Lab 13 adjustment: 110 tests, 0 failures, 0 errors, 0 skipped.
+- [x] Run the four journeys headed: 4 tests, 0 failures, 0 errors, 0 skipped.
+- [x] Run the four journeys headless as part of the full suite.
+- [x] Run the five-iteration wait experiment; 5/5 stale fixed-sleep reads and 5/5 explicit-wait successes.
 - [ ] Capture screenshots of the UI and Maven test results for the lab report.
