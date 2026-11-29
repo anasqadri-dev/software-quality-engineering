@@ -14,9 +14,9 @@
     </parent>
 
     <groupId>edu.sukkuriba.sqe</groupId>
-    <artifactId>gradebook-lab12</artifactId>
+    <artifactId>gradebook-lab13</artifactId>
     <version>1.0.0</version>
-    <name>SQE GradeBook - Lab 12 API Testing</name>
+    <name>SQE GradeBook - Lab 13 Selenium UI Testing</name>
 
     <properties>
         <java.version>17</java.version>
