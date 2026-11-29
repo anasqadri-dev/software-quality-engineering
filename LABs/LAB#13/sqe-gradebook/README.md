@@ -79,6 +79,7 @@ For a reproducible UI-level experiment, stop the normal Flask process and restar
 
 ```powershell
 $env:UI_TEST_DELAY_SECONDS = "1"
+$env:UI_TEST_USE_DELAY_PROXY = "true"
 $env:PYTHONPATH = "src"
 py -m webapp.app
 ```
