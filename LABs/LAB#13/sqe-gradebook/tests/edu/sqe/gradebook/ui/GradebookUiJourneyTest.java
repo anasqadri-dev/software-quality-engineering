@@ -100,10 +100,12 @@ class GradebookUiJourneyTest {
         studentPage.addStudent(id, "Score Limit Student");
         assertTrue(studentPage.studentRowText(id).contains(id));
 
-        for (int score = 60; score <= 100; score += 10) {
-            studentPage.addScore(id, score);
+        int[] scores = {60, 70, 80, 90, 100};
+        String[] expectedAverages = {"60", "65", "70", "75", "80"};
+        for (int index = 0; index < scores.length; index++) {
+            studentPage.addScore(id, scores[index]);
+            studentPage.waitForAverage(id, expectedAverages[index]);
         }
-        studentPage.waitForAverage(id, "80");
 
         studentPage.addScore(id, 95);
 
