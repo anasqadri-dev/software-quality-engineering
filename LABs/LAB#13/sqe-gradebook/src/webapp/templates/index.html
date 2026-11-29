@@ -133,7 +133,10 @@
     }
     pending.add(studentId); renderButtonState(studentId, true);
     try {
-      await api((document.body.dataset.useDelayProxy === "true" ? "/ui-test/proxy/students/" : "/students/") + encodeURIComponent(studentId) + (document.body.dataset.useDelayProxy === "true" ? "/scores" : "/scores"), {
+      const scorePath = document.body.dataset.useDelayProxy === "true"
+        ? "/ui-test/proxy/students/" + encodeURIComponent(studentId) + "/scores"
+        : "/students/" + encodeURIComponent(studentId) + "/scores";
+      await api(scorePath, {
         method:"POST", body:JSON.stringify({score})
       });
       scoreCounts.set(studentId, (scoreCounts.get(studentId) || 0) + 1);
