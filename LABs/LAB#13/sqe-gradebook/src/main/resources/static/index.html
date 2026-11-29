@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GradeBook — Student Manager</title>
+  <style>
+    :root { font-family: Arial, sans-serif; color: #202938; background: #f4f6fa; }
+    body { max-width: 980px; margin: 36px auto; padding: 0 20px; }
+    h1 { margin-bottom: 6px; } .muted { color: #64748b; }
+    .panel { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; margin: 20px 0; }
+    form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+    label { display: grid; gap: 6px; font-size: 14px; }
+    input { padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; min-width: 170px; }
+    button { padding: 10px 16px; border: 0; border-radius: 6px; background: #2457c5; color: white; cursor: pointer; }
+    button:hover { background: #19449f; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { text-align: left; padding: 11px; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; }
+    #message { min-height: 22px; margin-top: 12px; }
+    #message.error { color: #b42318; } #message.success { color: #067647; }
+  </style>
+</head>
+<body>
+  <h1>GradeBook Student Manager</h1>
+  <p class="muted">A browser interface for the existing Java GradeBook API.</p>
+
+  <section class="panel">
+    <h2>Register student</h2>
+    <form id="student-form" novalidate>
+      <label>Student ID
+        <input id="student-id-input" name="studentId" placeholder="S1001" maxlength="5">
+      </label>
+      <label>Student name
+        <input id="name-input" name="name" placeholder="Student name">
+      </label>
+      <button id="add-student-btn" type="submit">Add student</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Record score</h2>
+    <form id="score-form" novalidate>
+      <label>Student ID
+        <input id="score-student-id-input" name="studentId" placeholder="S1001">
+      </label>
+      <label>Score (0–100)
+        <input id="score-input" name="score" type="number" min="0" max="100" step="1">
+      </label>
+      <button id="add-score-btn" type="submit">Add score</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Students</h2>
+    <table>
+      <thead><tr><th>Student ID</th><th>Name</th><th>Average</th></tr></thead>
+      <tbody id="students-table-body"></tbody>
+    </table>
+    <p id="empty-state" class="muted">No students registered yet.</p>
+    <p id="message" role="status" aria-live="polite"></p>
+  </section>
+
+  <script>
+    window.apiCallCount = 0;
+    const message = document.getElementById('message');
+    const body = document.getElementById('students-table-body');
+    const emptyState = document.getElementById('empty-state');
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = type || '';
+    }
+
+    async function apiFetch(url, options) {
+      window.apiCallCount += 1;
+      const response = await fetch(url, options);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    function renderStudent(student) {
+      let row = document.getElementById('row-' + student.studentId);
+      if (!row) {
+        row = document.createElement('tr');
+        row.id = 'row-' + student.studentId;
+        row.innerHTML = '<td class="student-id"></td><td class="student-name"></td><td class="student-average"></td>';
+        body.appendChild(row);
+      }
+      row.querySelector('.student-id').textContent = student.studentId;
+      row.querySelector('.student-name').textContent = student.name;
+      row.querySelector('.student-average').textContent = String(student.average);
+      emptyState.hidden = body.children.length > 0;
+    }
+
+    async function loadStudents() {
+      const students = await apiFetch('/students');
+      students.forEach(renderStudent);
+    }
+
+    document.getElementById('student-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const studentId = document.getElementById('student-id-input').value.trim();
+      const name = document.getElementById('name-input').value.trim();
+      if (!name) { showMessage('Student name is required.', 'error'); return; }
+      if (!/^S\d{4}$/.test(studentId)) { showMessage('Student ID must be S followed by 4 digits.', 'error'); return; }
+      try {
+        const student = await apiFetch('/students', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ studentId, name })
+        });
+        renderStudent(student);
+        document.getElementById('student-form').reset();
+        showMessage('Student added successfully.', 'success');
+      } catch (error) { showMessage(error.message, 'error'); }
+    });
+
+    document.getElementById('score-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const studentId = document.getElementById('score-student-id-input').value.trim();
+      const scoreText = document.getElementById('score-input').value;
+      if (!studentId || scoreText === '') { showMessage('Student ID and score are required.', 'error'); return; }
+      const score = Number(scoreText);
+      if (!Number.isInteger(score) || score < 0 || score > 100) {
+        showMessage('Score must be a whole number from 0 to 100.', 'error'); return;
+      }
+      try {
+        await apiFetch('/students/' + encodeURIComponent(studentId) + '/scores', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ score })
+        });
+        const student = await apiFetch('/students/' + encodeURIComponent(studentId));
+        renderStudent(student);
+        showMessage('Score added. Average updated.', 'success');
+      } catch (error) { showMessage(error.message, 'error'); }
+    });
+
+    loadStudents().catch(error => showMessage(error.message, 'error'));
+  </script>
+</body>
+</html>
