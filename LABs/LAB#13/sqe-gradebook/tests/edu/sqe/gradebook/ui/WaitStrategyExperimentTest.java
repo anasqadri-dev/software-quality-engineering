@@ -49,7 +49,7 @@ class WaitStrategyExperimentTest {
     }
 
     @Test
-    void compareFixedSleepWithExplicitWaitAcrossFiveRuns() {
+    void compareFixedSleepWithExplicitWaitAcrossFiveRuns() throws InterruptedException {
         int fixedSleepStaleCount = 0;
         int explicitWaitSuccessCount = 0;
 
