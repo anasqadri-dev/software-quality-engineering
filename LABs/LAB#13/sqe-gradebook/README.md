@@ -75,7 +75,7 @@ Chrome runs with `--headless=new`; the same four critical journeys are exercised
 
 ## Task 3 — Deliberate delay experiment
 
-For a reproducible UI-level experiment, stop the normal Flask process and restart it with:
+For a reproducible UI-level experiment, stop the normal Flask process and restart it:
 
 ```powershell
 $env:UI_TEST_DELAY_SECONDS = "1"
@@ -84,10 +84,8 @@ $env:PYTHONPATH = "src"
 py -m webapp.app
 ```
 
-With `UI_TEST_USE_DELAY_PROXY=true`, the page sends score submissions through Flask's local `/ui-test/proxy/students/<id>/scores` route. It waits for `UI_TEST_DELAY_SECONDS` (1 second) and forwards the request to the unchanged Lab 12 API. The Page Object's explicit waits are set to 8 seconds. Run the explicit-wait and short-sleep five-repeat tests in `tests/test_wait_strategy.py`.
-
-**Important:** the Lab 12 service does not include an artificial delay endpoint. No production API code was changed. The exact five-run pass/fail observations must be recorded from actual local executions in `docs/selenium-notes.md`; do not treat example outcomes as measured evidence.
-
+With `UI_TEST_USE_DELAY_PROXY=true`, score submissions are sent through Flask's local `/ui-test/proxy/students/<id>/scores` route. It waits for one second and then forwards the request to the unchanged Lab 12 API. Run the five parametrized explicit-wait cases and the five short-sleep comparison cases in `tests/test_wait_strategy.py`. Record the actual observed results in `docs/selenium-notes.md`; do not mark unexecuted browser tests as passed.
+  
 ## Lab 12 / Lab 13 score-limit discrepancy
 
 The Lab 13 GradeBook handout says to add six scores and then attempt a seventh (it refers to the earlier Lab 5 limit). However, the actual Lab 12 API currently defines `GradebookService.MAX_SCORES = 5` and rejects the sixth score. This Lab 13 UI follows the executable Lab 12 API contract: it permits five successful scores, then blocks the sixth and any later submission with a visible message. The backend remains unchanged.
