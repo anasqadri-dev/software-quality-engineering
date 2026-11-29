@@ -1,6 +1,6 @@
 # SQE GradeBook — Lab 13 (Java Selenium UI Testing)
 
-This is the existing Java GradeBook project copied forward from Lab 12. Lab 13 adds a small browser interface and Selenium-based UI regression tests without replacing the Java REST API or its business rules.
+This is the Java GradeBook application carried forward from Lab 12. Lab 13 adds a browser interface and Selenium UI regression tests while retaining the existing Spring Boot REST API architecture.
 
 ## Technology
 
@@ -9,24 +9,24 @@ This is the existing Java GradeBook project copied forward from Lab 12. Lab 13 a
 - Maven
 - Selenium WebDriver for Java
 - JUnit 5
-- Chrome / ChromeDriver (Selenium Manager resolves the driver)
+- Google Chrome and ChromeDriver
 
-No Python or Flask installation is required.
+No Python or Flask installation is required; the frontend is served by Spring Boot.
 
-## Project additions for Lab 13
+## Lab 13 components
 
 - `src/main/resources/static/index.html` — browser UI served by Spring Boot.
-- `pages/StudentPage.java` — Page Object Model for browser interactions.
-- `tests/edu/sqe/gradebook/ui/GradebookUiJourneyTest.java` — four critical UI journeys.
+- `tests/pages/StudentPage.java` — Page Object Model used by the Selenium tests.
+- `tests/edu/sqe/gradebook/ui/GradebookUiJourneyTest.java` — four end-to-end user journeys.
 - `tests/edu/sqe/gradebook/ui/WaitStrategyExperimentTest.java` — fixed-sleep versus explicit-wait experiment.
-- `docs/selenium-notes.md` — implementation notes, execution commands, and evidence checklist.
+- `docs/selenium-notes.md` — task mapping, implementation details, execution evidence, and screenshot checklist.
 
 ## Prerequisites
 
 - JDK 17 or later
 - Apache Maven 3.9 or later
 - Google Chrome installed
-- Internet access on the first Selenium run so Selenium Manager can obtain a compatible ChromeDriver if needed
+- A compatible ChromeDriver; Selenium Manager may download one when the environment permits it
 
 ## Run the application
 
@@ -36,19 +36,17 @@ From the repository root:
 mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" spring-boot:run
 ```
 
-Open [http://localhost:8080](http://localhost:8080).
-
-The page registers students, displays the student table and averages, and records scores through the existing REST API. Stop the server with Ctrl+C.
+Open http://localhost:8080. The page registers students, displays the student table and averages, and records scores through the REST API. Stop the server with Ctrl+C.
 
 ## Run Selenium UI tests
 
-The journey suite runs headless by default:
+The four journey tests run headless by default:
 
 ```powershell
 mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" -Dtest=GradebookUiJourneyTest test
 ```
 
-Run the same four journeys with a visible Chrome window:
+Run the same journeys with a visible Chrome window:
 
 ```powershell
 mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" -Dselenium.headless=false -Dtest=GradebookUiJourneyTest test
@@ -60,16 +58,20 @@ Run the wait-strategy experiment:
 mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" -Dtest=WaitStrategyExperimentTest test
 ```
 
-Run all existing Lab 12 tests and Lab 13 UI tests together:
+Run the complete test suite:
 
 ```powershell
-mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" clean verify
+mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" test
 ```
 
-## Compatibility note: score limit
+## Lab 13 score-limit requirement
 
-The copied Lab 12 backend currently allows a maximum of five scores per student (`GradebookService.MAX_SCORES = 5`). Lab 13's handout describes six accepted scores and rejection of a seventh. To preserve the existing Lab 12 API contract, the UI journey verifies that five scores are accepted and the sixth is rejected. The existing Java business rule is not silently changed.
+The Lab 13 copy accepts six scores per student and rejects a seventh, as required by the GradeBook task in the Lab 13 handout. The original Lab 12 project remains separate and unchanged.
 
-## Documentation
+## Recorded verification
 
-See [docs/selenium-notes.md](docs/selenium-notes.md) for the task mapping, explicit-wait experiment, commands, compatibility note, and evidence checklist.
+- Complete Maven suite: 110 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS (29 November 2026).
+- Headed Selenium journeys: 4 tests, 0 failures, 0 errors, 0 skipped; BUILD SUCCESS (29 November 2026).
+- Wait experiment: fixed 200 ms sleep observed stale data in 5/5 iterations; explicit wait observed the updated value in 5/5 iterations.
+
+See [docs/selenium-notes.md](docs/selenium-notes.md) for the detailed task mapping and evidence checklist. Screenshots for the lab report are a separate manual evidence item.
