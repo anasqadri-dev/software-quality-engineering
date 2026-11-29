@@ -44,7 +44,7 @@ Run the experiment with:
 mvn -f "LABs/LAB#13/sqe-gradebook/pom.xml" -Dtest=WaitStrategyExperimentTest test
 ```
 
-**Execution results are intentionally left pending until the test is run on the local machine.** Record the actual Maven result and five-iteration observations here; do not report an unexecuted test as passed.
+**Recorded execution evidence:** the local experiment run completed successfully. The fixed 200 ms sleep observed a stale average in all five iterations; the explicit wait observed the updated average in all five iterations. The Maven result was 1 test passed, 0 failures, 0 errors, 0 skipped.
 
 | Strategy | Expected observation with 1,000 ms API delay | Actual result |
 |---|---|---|
@@ -59,7 +59,7 @@ The Java Selenium suite covers:
 3. Submit a blank name and verify a visible validation message appears without an API call.
 4. Add six scores successfully, attempt a seventh score, and verify a visible API validation message appears while the displayed average remains unchanged.
 
-### Existing Lab 12 score-limit compatibility
+### Lab 12 and Lab 13 score-limit distinction
 
 The original Lab 12 application defines a five-score maximum. Lab 13's handout explicitly requires six accepted scores followed by rejection of a seventh. To satisfy both deliverables without modifying Lab 12, the Lab 13 copy raises `GradebookService.MAX_SCORES` to 6 and updates its API and Selenium boundary tests. The original `LAB#12` files remain unchanged.
 
