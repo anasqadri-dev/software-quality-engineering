@@ -3,6 +3,8 @@ package edu.sqe.gradebook;
 
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,6 +13,9 @@ import org.springframework.web.bind.annotation.*;
 public class GradebookController {
 
     private final GradebookService service;
+
+    @Value("${gradebook.ui-test-delay-ms:0}")
+    private long uiTestDelayMs;
 
     public GradebookController(GradebookService service) {
         this.service = service;
@@ -49,6 +54,8 @@ public class GradebookController {
             @PathVariable String studentId,
             @RequestBody Map<String, Object> request) {
 
+        delayForUiTestIfConfigured();
+
         Object scoreValue = request.get("score");
 
         if (!(scoreValue instanceof Integer score)) {
@@ -66,6 +73,18 @@ public class GradebookController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    private void delayForUiTestIfConfigured() {
+        if (uiTestDelayMs <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(uiTestDelayMs);
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Score request interrupted", exception);
+        }
     }
 
     // Get all students
