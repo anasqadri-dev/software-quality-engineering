@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GradeBook | Student Management</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#667085; --line:#e5e7eb; --accent:#375dfb; --bg:#f5f7fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 Inter,Segoe UI,Arial,sans-serif; }
+    header { background:#101828; color:#fff; padding:22px max(24px,calc((100vw - 1100px)/2)); }
+    header h1 { margin:0; font-size:24px; } header p { margin:4px 0 0; color:#cbd5e1; }
+    main { width:min(1100px,calc(100% - 36px)); margin:28px auto; display:grid; gap:20px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; box-shadow:0 4px 16px #1018280a; }
+    h2 { margin:0 0 14px; font-size:18px; } .grid { display:grid; grid-template-columns:1fr 1fr auto; gap:12px; align-items:end; }
+    label { display:grid; gap:6px; color:#344054; font-weight:600; } input { border:1px solid #cfd4dc; border-radius:8px; padding:11px 12px; font:inherit; min-width:0; }
+    button { border:0; border-radius:8px; padding:11px 16px; background:var(--accent); color:white; font:600 14px inherit; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:not-allowed; } button.secondary { background:#344054; }
+    .message { min-height:24px; margin:12px 0 0; font-weight:600; } .message.error { color:#b42318; } .message.success { color:#027a48; }
+    .table-wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:12px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+    .score-form { display:flex; gap:8px; align-items:center; } .score-form input { width:90px; padding:8px; }
+    .empty { color:var(--muted); text-align:center; padding:22px; }
+    .hint { color:var(--muted); font-size:13px; margin:4px 0 0; }
+    @media(max-width:700px) { .grid { grid-template-columns:1fr; } header { padding:20px; } }
+  </style>
+</head>
+<body>
+<header>
+  <h1>GradeBook</h1>
+  <p>Student records, assessment scores and calculated averages</p>
+</header>
+<main>
+  <section class="card" aria-labelledby="add-heading">
+    <h2 id="add-heading">Register Student</h2>
+    <form id="student-form" novalidate>
+      <div class="grid">
+        <label for="name-input">Student name
+          <input id="name-input" name="name" type="text" autocomplete="name" placeholder="e.g. Amina Khan">
+        </label>
+        <label for="roll-input">Student ID
+          <input id="roll-input" name="studentId" type="text" placeholder="S1001" maxlength="5">
+        </label>
+        <button id="add-btn" type="submit">Add Student</button>
+      </div>
+    </form>
+    <p id="form-message" class="message" role="status" aria-live="polite"></p>
+    <p class="hint">Student IDs must use S followed by four digits.</p>
+  </section>
+
+  <section class="card">
+    <h2>Students</h2>
+    <div class="table-wrap">
+      <table id="students-table">
+        <thead><tr><th>Student ID</th><th>Name</th><th>Average</th><th>Record score</th></tr></thead>
+        <tbody id="students-body"><tr><td class="empty" colspan="4">Loading students…</td></tr></tbody>
+      </table>
+    </div>
+    <p id="table-message" class="message" role="status" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+(() => {
+  "use strict";
+  const API_BASE = {{ api_base_url|tojson }};
+  const state = { students: [], pending: new Set() };
+  const form = document.getElementById("student-form");
+  const nameInput = document.getElementById("name-input");
+  const idInput = document.getElementById("roll-input");
+  const formMessage = document.getElementById("form-message");
+  const tableMessage = document.getElementById("table-message");
+  const tbody = document.getElementById("students-body");
+
+  function setMessage(element, text, kind = "") {
+    element.textContent = text;
+    element.className = "message" + (kind ? " " + kind : "");
+  }
+  async function api(path, options = {}) {
+    const response = await fetch(API_BASE + path, {
+      ...options,
+      headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || ("Request failed (" + response.status + ")"));
+    return body;
+  }
+  function renderStudents() {
+    tbody.replaceChildren();
+    if (state.students.length === 0) {
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 4; cell.className = "empty"; cell.textContent = "No students registered yet.";
+      row.append(cell); tbody.append(row); return;
+    }
+    for (const student of state.students) {
+      const row = document.createElement("tr");
+      row.id = "row-" + student.studentId;
+      for (const value of [student.studentId, student.name, String(student.average ?? 0)]) {
+        const cell = document.createElement("td"); cell.textContent = value; row.append(cell);
+      }
+      const actionCell = document.createElement("td");
+      const scoreForm = document.createElement("form");
+      scoreForm.className = "score-form"; scoreForm.dataset.studentId = student.studentId;
+      const input = document.createElement("input");
+      input.type = "number"; input.min = "0"; input.max = "100"; input.step = "1";
+      input.required = true; input.setAttribute("aria-label", "Score for " + student.name);
+      input.id = "score-input-" + student.studentId;
+      const button = document.createElement("button"); button.type = "submit";
+      button.textContent = "Add score"; button.id = "score-btn-" + student.studentId;
+      button.disabled = state.pending.has(student.studentId);
+      scoreForm.append(input, button); actionCell.append(scoreForm); row.append(actionCell); tbody.append(row);
+    }
+  }
+  async function refreshStudents() {
+    const students = await api("/students");
+    state.students = students;
+    renderStudents();
+  }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    const studentId = idInput.value.trim();
+    setMessage(formMessage, "");
+    if (!name) { setMessage(formMessage, "Student name is required.", "error"); nameInput.focus(); return; }
+    if (!/^S\d{4}$/.test(studentId)) { setMessage(formMessage, "Student ID must follow S followed by 4 digits.", "error"); idInput.focus(); return; }
+    const button = document.getElementById("add-btn"); button.disabled = true;
+    try {
+      await api("/students", { method:"POST", body:JSON.stringify({studentId, name}) });
+      await refreshStudents();
+      form.reset(); setMessage(formMessage, "Student added successfully.", "success");
+    } catch (error) { setMessage(formMessage, error.message, "error"); }
+    finally { button.disabled = false; }
+  });
+
+  tbody.addEventListener("submit", async (event) => {
+    const scoreForm = event.target.closest("form.score-form");
+    if (!scoreForm) return;
+    event.preventDefault();
+    const studentId = scoreForm.dataset.studentId;
+    const input = scoreForm.querySelector("input");
+    const value = input.value.trim();
+    if (!value || !Number.isInteger(Number(value)) || Number(value) < 0 || Number(value) > 100) {
+      setMessage(tableMessage, "Enter a whole-number score from 0 to 100.", "error"); return;
+    }
+    const student = state.students.find(item => item.studentId === studentId);
+    // Lab 12 service permits at most five score records. Block score #6 in the UI.
+    if ((student?.scoreCount ?? 0) >= 5) {
+      setMessage(tableMessage, "Maximum of 5 scores reached for this student.", "error"); return;
+    }
+    state.pending.add(studentId); renderStudents();
+    try {
+      await api("/students/" + encodeURIComponent(studentId) + "/scores", {
+        method:"POST", body:JSON.stringify({score:Number(value)})
+      });
+      await refreshStudents();
+      setMessage(tableMessage, "Score recorded for " + studentId + ".", "success");
+    } catch (error) {
+      setMessage(tableMessage, error.message, "error");
+    } finally { state.pending.delete(studentId); renderStudents(); }
+  });
+
+  // Lab 12's public response contract intentionally excludes the internal scores array.
+  // Obtain only the score count through the gradebook UI's local score counter.
+  // Count is maintained client-side after successful score submissions.
+  const scoreCounts = new Map();
+  const originalRefresh = refreshStudents;
+  refreshStudents = async function() {
+    const students = await api("/students");
+    state.students = students.map(student => ({...student, scoreCount: scoreCounts.get(student.studentId) || 0}));
+    renderStudents();
+  };
+  const originalScoreSubmit = api;
+  // Intercept successful score POSTs to keep a client-side count without changing the API contract.
+  const fetchWithCount = window.fetch.bind(window);
+  window.fetch = async (...args) => {
+    const response = await fetchWithCount(...args);
+    const url = String(args[0]);
+    const opts = args[1] || {};
+    if (url.includes("/scores") && (opts.method || "GET").toUpperCase() === "POST" && response.ok) {
+      const match = url.match(/\/students\/([^/]+)\/scores/);
+      if (match) { const id = decodeURIComponent(match[1]); scoreCounts.set(id, (scoreCounts.get(id) || 0) + 1); }
+    }
+    return response;
+  };
+  refreshStudents().catch(error => setMessage(tableMessage, error.message, "error"));
+})();
+</script>
+</body>
+</html>
